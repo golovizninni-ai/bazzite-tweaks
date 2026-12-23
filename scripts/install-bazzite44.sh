@@ -1,5 +1,5 @@
 #!/bin/bash
-# Установка совместимости Bazzite 44: InputPlumber ignore + switch-gamemode.
+# Установка совместимости Bazzite Deck 44/45: InputPlumber ignore + switch-gamemode.
 #
 #   sudo ./scripts/install-bazzite44.sh
 set -euo pipefail
@@ -37,7 +37,7 @@ if command -v inputplumber >/dev/null 2>&1 || systemctl list-unit-files inputplu
     /etc/inputplumber/devices.d/19-custom-2dc8_6012.yaml
   install -m 0644 "$ROOT/inputplumber/19-custom-2dc8_310b.yaml" \
     /etc/inputplumber/devices.d/19-custom-2dc8_310b.yaml
-  echo "Installed InputPlumber ignore for 2dc8:6012 and 2dc8:310b"
+  echo "Installed InputPlumber ignore for 2dc8:6012 (evdev+hidraw) and 2dc8:310b (evdev)"
   systemctl try-reload-or-restart inputplumber.service 2>/dev/null || true
 else
   echo "InputPlumber не найден — ignore YAML пропущен"

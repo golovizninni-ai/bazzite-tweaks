@@ -8,5 +8,5 @@ Comment[ru]=Переход в Game Mode на ТВ (DP-3). Без sudo.
 Icon=steamdeck-gaming-return
 Terminal=false
 Categories=Game;
-Exec=bash -c 'mkdir -p "$HOME/.config/environment.d" && printf "OUTPUT_CONNECTOR=DP-3\n" > "$HOME/.config/environment.d/10-gamescope-session.conf" && (command -v steamosctl >/dev/null && steamosctl switch-to-game-mode || systemctl start --user return-to-gamemode.service 2>/dev/null || /usr/bin/return-to-gamemode)'
+Exec=bash -c 'if [ -x /usr/local/bin/8bitdo-switch-gamemode ]; then exec /usr/local/bin/8bitdo-switch-gamemode tv; fi; d="$HOME/.config/environment.d"; f="$d/10-gamescope-session.conf"; mkdir -p "$d"; t=$(mktemp); { [ -f "$f" ] && grep -vE "^[[:space:]]*OUTPUT_CONNECTOR=" "$f" || true; printf "OUTPUT_CONNECTOR=DP-3\n"; } >"$t" && mv "$t" "$f" && (command -v steamosctl >/dev/null && steamosctl switch-to-game-mode || systemctl start --user return-to-gamemode.service 2>/dev/null || /usr/bin/return-to-gamemode)'
 StartupNotify=false

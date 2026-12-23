@@ -1,12 +1,13 @@
 #!/bin/bash
 # Переход в Game Mode как ярлыки GameMode (Monitor) / GameMode (TV):
-#   1) пишем OUTPUT_CONNECTOR в ~/.config/environment.d/10-gamescope-session.conf
-#   2) systemctl start return-to-gamemode.service
+#   1) обновляем OUTPUT_CONNECTOR в ~/.config/environment.d/10-gamescope-session.conf
+#      (остальные ключи файла сохраняем, например XKB_DEFAULT_LAYOUT)
+#   2) steamosctl switch-to-game-mode (как /usr/bin/return-to-gamemode на 45.20261221)
 #
 # Usage:
 #   8bitdo-switch-gamemode monitor   # DP-1 (по умолчанию)
 #   8bitdo-switch-gamemode tv        # DP-3
-#   8bitdo-switch-gamemode           # без смены OUTPUT (только service / fallback)
+#   8bitdo-switch-gamemode           # без смены OUTPUT (только switch / fallback)
 set -euo pipefail
 
 MODE="${1:-}"
@@ -38,16 +39,30 @@ fi
 
 write_connector() {
   local connector="$1"
-  mkdir -p "$(dirname "$ENV_FILE")"
-  printf "OUTPUT_CONNECTOR=%s\n" "$connector" >"$ENV_FILE"
-  log "wrote $ENV_FILE → OUTPUT_CONNECTOR=$connector"
+  local dir tmp
+  dir="$(dirname "$ENV_FILE")"
+  mkdir -p "$dir"
+  tmp="$(mktemp "${dir}/.10-gamescope-session.conf.XXXXXX")"
+  if [[ -f "$ENV_FILE" ]]; then
+    grep -vE '^[[:space:]]*OUTPUT_CONNECTOR=' "$ENV_FILE" >"$tmp" || true
+  fi
+  printf "OUTPUT_CONNECTOR=%s\n" "$connector" >>"$tmp"
+  mv "$tmp" "$ENV_FILE"
+  log "updated $ENV_FILE → OUTPUT_CONNECTOR=$connector (kept other keys)"
 }
 
 start_gamemode() {
-  # Как на Desktop ярлыках пользователя
+  # Как ярлыки и /usr/bin/return-to-gamemode на Bazzite 45.20261221
+  if command -v steamosctl >/dev/null 2>&1; then
+    log "steamosctl switch-to-game-mode"
+    if steamosctl switch-to-game-mode; then
+      log "steamosctl switch-to-game-mode OK"
+      return 0
+    fi
+    log "steamosctl switch-to-game-mode FAILED, trying fallbacks"
+  fi
   if systemctl cat return-to-gamemode.service >/dev/null 2>&1; then
-    log "systemctl start return-to-gamemode.service"
-    # синхронно, с логом
+    log "fallback: systemctl start return-to-gamemode.service"
     if systemctl start return-to-gamemode.service; then
       log "return-to-gamemode.service started OK"
       systemctl --no-pager -l status return-to-gamemode.service 2>&1 | head -20 | while read -r line; do
@@ -58,13 +73,8 @@ start_gamemode() {
     log "systemctl start FAILED: $(systemctl --no-pager -l status return-to-gamemode.service 2>&1 | tail -5)"
   fi
   if systemctl --user cat return-to-gamemode.service >/dev/null 2>&1; then
-    log "systemctl --user start return-to-gamemode.service"
+    log "fallback: systemctl --user start return-to-gamemode.service"
     systemctl --user start return-to-gamemode.service
-    return 0
-  fi
-  if command -v steamosctl >/dev/null 2>&1; then
-    log "fallback: steamosctl switch-to-game-mode"
-    steamosctl switch-to-game-mode
     return 0
   fi
   if [[ -x /usr/bin/return-to-gamemode ]]; then
@@ -77,7 +87,7 @@ start_gamemode() {
     /usr/bin/steamos-session-select gamescope
     return 0
   fi
-  log "ERROR: return-to-gamemode.service / steamosctl / return-to-gamemode not found"
+  log "ERROR: steamosctl / return-to-gamemode.service / return-to-gamemode not found"
   return 1
 }
 

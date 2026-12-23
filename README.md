@@ -1,15 +1,16 @@
 # bazzite-tweaks
 
-Твики для **Bazzite Deck/HTPC** + **8BitDo Ultimate 2 Wireless** (2.4 ГГц донгл):
+Твики для **Bazzite Deck/HTPC 44/45** + **8BitDo Ultimate 2 Wireless** (2.4 ГГц донгл):
 
 - сон / док без ложных пробуждений  
 - wake **только** геймпадом (клава/мышь не будят)  
 - D-Input в Steam без Restart (USB re-enum)  
 - хоткеи и ярлыки → Game Mode (монитор / ТВ)  
 - автовход в **Plasma**, Game Mode по запросу  
-- слой Bazzite **44** (InputPlumber ignore)
+- слой Deck **44/45** (InputPlumber ignore)
 
-Проверено на HTPC: Desktop-first, Monitor `DP-1`, TV `DP-3`.
+Проверено на HTPC: Desktop-first, Monitor `DP-1`, TV `DP-3`.  
+Стек: Fedora 44/45, InputPlumber (на 45.20261221 — **0.86.1**), SteamOS-Manager, Gamescope.
 
 ---
 
@@ -40,6 +41,8 @@ sudo ./scripts/fix-desktop-autologin.sh   # SDDM → Plasma
 | Game Mode ТВ | Ярлык **GameMode (TV)** или **Start+Select+LT+RT** |
 | Коннекторы | `~/.config/8bitdo/gamemode.conf` → `monitor_connector` / `tv_connector` |
 
+Ярлыки, хоткей и `8bitdo-switch-gamemode` обновляют только `OUTPUT_CONNECTOR` в `~/.config/environment.d/10-gamescope-session.conf` и сохраняют остальные ключи (например `XKB_DEFAULT_LAYOUT`).
+
 ---
 
 ## Что ставит `install-all`
@@ -49,9 +52,9 @@ sudo ./scripts/fix-desktop-autologin.sh   # SDDM → Plasma
 3. **D-Input re-enum** — короткий USB reset при появлении `2dc8:6012`  
 4. **hidraw uaccess** — гиро / extended buttons  
 5. **Hotkey** — user-служба + evdev `MODE=0666`  
-6. **Bazzite 44** — InputPlumber ignore `6012`/`310b` + `8bitdo-switch-gamemode` (`steamosctl`)
+6. **Deck 44/45** — InputPlumber ignore `6012` (evdev + hidraw) / `310b` (evdev) + `8bitdo-switch-gamemode` (`steamosctl`)
 
-На 44 часть wake/D-Input/хоткеев может уже работать «из коробки»; слой 44 всё равно нужен при дублях от InputPlumber.
+Слой InputPlumber нужен при дублях ввода. На 45 профиль Ultimate 2 берёт D-Input `6012` и через hidraw, поэтому ignore покрывает оба источника.
 
 ---
 
@@ -71,13 +74,13 @@ VID `2dc8`. Для Steam Input (гиро, L4/R4, PL/PR) нужен **D-Input**.
 
 - Wake from USB — вкл; ErP/Deep S5 — выкл  
 - `cat /proc/acpi/wakeup | grep XHC` → `*enabled`  
-- Gigabyte «чёрный экран после сна»: `ujust _toggle-gigabyte-wake-fix`  
+- Gigabyte «чёрный экран после сна»: `ujust toggle-gigabyte-wake-fix`  
 
 Диагностика: `sudo ./scripts/8bitdo-wakeup-check.sh`
 
 ---
 
-## Bazzite 44
+## Bazzite Deck 44/45
 
 Подробности: [docs/bazzite44.md](docs/bazzite44.md).
 
@@ -95,7 +98,8 @@ sudo ./scripts/install-bazzite44.sh
 
 - **Desktop OLED выбелен** после Game Mode: Developer → **Принудительная компоновка** (Force Composite) — часто чинит Desktop и не ломает Game Mode.  
 - Если Game Mode выбелился: QAM → Display → HDR выкл → вкл.  
-- Авто-nudge HDR **не** используем (ломал Decky).
+- Авто-nudge HDR **не** используем (ломал Decky).  
+- Необязательно на внешних HTPC-дисплеях (`DP-1` / `DP-3`): `ujust configure-htpc-auto-hdr` (нужен reboot). Это штатный режим Bazzite 45 для внешних экранов, не замена Force Composite и не фикс выбеливания Desktop. При включённом Auto-HDR QAM HDR может вести себя иначе.
 
 ---
 
@@ -119,7 +123,7 @@ bazzite-tweaks/
 ├── docs/bazzite44.md
 ├── config/          # sleep + gamemode.conf
 ├── desktop/         # GameMode Monitor/TV .desktop
-├── inputplumber/    # ignore YAML для 44
+├── inputplumber/    # ignore YAML для Deck 44/45
 ├── systemd/
 ├── udev/
 └── scripts/         # install-all, sleep, wake, reenum, hotkey, …
@@ -132,4 +136,5 @@ bazzite-tweaks/
 - [steam-for-linux#12989](https://github.com/ValveSoftware/steam-for-linux/issues/12989) — D-Input до рестарта  
 - [steam-for-linux#12154](https://github.com/ValveSoftware/steam-for-linux/issues/12154) — hidraw / extended  
 - [bazzite#5046](https://github.com/ublue-os/bazzite/issues/5046) — InputPlumber + 8BitDo  
+- [bazzite#2091](https://github.com/ublue-os/bazzite/issues/2091) — выбеливание Desktop после Game Mode  
 - [8BitDo Ultimate 2 FAQ](https://support.8bitdo.com/faq/ultimate-2-wireless-controller.html) — калибровка  

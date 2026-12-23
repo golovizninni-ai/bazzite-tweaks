@@ -1,6 +1,6 @@
 #!/bin/bash
 # HTPC: автовход в Plasma (Desktop), Game Mode только по ярлыку/хоткею.
-# На Bazzite 44 steamosctl set-default-login-mode desktop иногда не цепляется —
+# На Bazzite Deck 44/45 steamosctl set-default-login-mode desktop иногда не цепляется —
 # SDDM читает /etc/sddm.conf.d/zz-holo-autologin.conf (Session=...).
 #
 #   sudo ./scripts/fix-desktop-autologin.sh
