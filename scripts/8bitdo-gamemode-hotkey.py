@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 8BitDo Ultimate 2 hotkey → Game Mode (Desktop).
-# Monitor: Start + Select + LB + RB  → OUTPUT_CONNECTOR=DP-1 + return-to-gamemode.service
-# TV:      Start + Select + LT + RT  → OUTPUT_CONNECTOR=DP-3 + return-to-gamemode.service
+# Monitor: Start + Select + LB + RB  → OUTPUT_CONNECTOR=DP-1 + steamosctl switch-to-game-mode
+# TV:      Start + Select + LT + RT  → OUTPUT_CONNECTOR=DP-3 + steamosctl switch-to-game-mode
 # Blocking evdev; exits after successful switch.
 from __future__ import annotations
 
@@ -429,18 +429,20 @@ class HotkeyDaemon:
         )
         env_file = Path.home() / ".config/environment.d/10-gamescope-session.conf"
         env_file.parent.mkdir(parents=True, exist_ok=True)
-        env_file.write_text(f"OUTPUT_CONNECTOR={connector}\n", encoding="utf-8")
-        log_both(f"wrote {env_file} OUTPUT_CONNECTOR={connector}")
+        kept: List[str] = []
+        if env_file.is_file():
+            for line in env_file.read_text(encoding="utf-8", errors="replace").splitlines():
+                if line.lstrip().startswith("OUTPUT_CONNECTOR="):
+                    continue
+                kept.append(line)
+        kept.append(f"OUTPUT_CONNECTOR={connector}")
+        env_file.write_text("\n".join(kept) + "\n", encoding="utf-8")
+        log_both(f"updated {env_file} OUTPUT_CONNECTOR={connector} (kept other keys)")
 
-        desktop_cmd = (
-            f"echo 'OUTPUT_CONNECTOR={connector}' > {env_file} && "
-            "systemctl start return-to-gamemode.service"
-        )
         for args in (
-            ["bash", "-c", desktop_cmd],
+            ["steamosctl", "switch-to-game-mode"],
             ["systemctl", "start", "return-to-gamemode.service"],
             ["systemctl", "--user", "start", "return-to-gamemode.service"],
-            ["steamosctl", "switch-to-game-mode"],
             ["/usr/bin/return-to-gamemode"],
         ):
             bin0 = args[0]

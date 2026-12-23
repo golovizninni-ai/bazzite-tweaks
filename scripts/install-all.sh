@@ -1,5 +1,5 @@
 #!/bin/bash
-# Всё в одном: sleep, wake-only, re-enum, hotkey→Game Mode, (на 44 — InputPlumber).
+# Всё в одном: sleep, wake-only, re-enum, hotkey→Game Mode, (на Deck 44/45 — InputPlumber).
 #
 #   sudo ./scripts/install-all.sh
 #   sudo ./scripts/install-all.sh --dry-run
@@ -71,7 +71,7 @@ detect_need_44() {
   if [[ -f /usr/share/ublue-os/image-info.json ]]; then
     fedora="$(jq -r '."fedora-version" // .fedora_version // empty' /usr/share/ublue-os/image-info.json 2>/dev/null || true)"
   fi
-  [[ "$fedora" == "44" ]] && return 0
+  [[ "$fedora" == "44" || "$fedora" == "45" ]] && return 0
   command -v steamosctl >/dev/null 2>&1 && return 0
   systemctl list-unit-files inputplumber.service >/dev/null 2>&1 && return 0
   return 1
@@ -89,7 +89,7 @@ echo ""
 NEED_44=0
 if detect_need_44; then
   NEED_44=1
-  echo ">>> Стек 44 / steamosctl / InputPlumber — поставим слой 44"
+  echo ">>> Стек Deck 44/45 / steamosctl / InputPlumber — поставим слой 44/45"
 else
   echo ">>> Pre-44 — слой InputPlumber пропустим, switch wrapper всё равно поставим"
 fi
@@ -127,7 +127,7 @@ else
 fi
 echo ""
 
-echo "=== [6/6] Bazzite 44 / switch wrapper ==="
+echo "=== [6/6] Bazzite Deck 44/45 / switch wrapper ==="
 if [[ "$NEED_44" -eq 1 ]]; then
   run bash "$ROOT/scripts/install-bazzite44.sh"
 else

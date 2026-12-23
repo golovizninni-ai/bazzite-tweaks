@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/ShadowBlip/InputPlumber/main/rootfs/usr/share/inputplumber/schema/composite_device_v1.json
-# Bazzite 44: не захватывать 8BitDo Ultimate 2 (D-Input 6012).
+# Bazzite Deck 44/45: не захватывать 8BitDo Ultimate 2 (D-Input 6012).
 # Иначе InputPlumber дублирует ввод (второй «Steam Deck Controller»).
+# На InputPlumber 0.86.1 профиль 60-8bit_do_ultimate_2 берёт и evdev, и hidraw
+# interface 0; ignore только evdev недостаточно.
 version: 1
 kind: CompositeDevice
 name: 8BitDo Ultimate 2 Wireless (D-Input) — ignore
@@ -11,3 +13,8 @@ source_devices:
     evdev:
       vendor_id: "2dc8"
       product_id: "6012"
+  - group: gamepad
+    ignore: true
+    hidraw:
+      vendor_id: 0x2dc8
+      product_id: 0x6012
